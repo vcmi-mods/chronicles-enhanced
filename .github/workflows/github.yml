@@ -122,6 +122,9 @@ jobs:
                          for p in base.glob("**/config/heroes/portraitsChronicles.json")), None)
           if not source:
               raise SystemExit("Missing VCMI config/heroes/portraitsChronicles.json")
+          import os
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write("CHRONICLES_CI_FIXTURE=true\n")
           print("CI only: synthetic Chronicles dependency, no retail campaigns. Config:", source)
           def manifest(folder, name, **extra):
               (folder / "content").mkdir(parents=True, exist_ok=True)
@@ -149,8 +152,9 @@ jobs:
               for i in range(137, 143):
                   (images / f"{prefix}{i}.bmp").write_bytes(header + pixels)
 
+      # A synthetic Chronicles installation cannot export the original campaign texts.
       - name: Export translations
-        if: env.VCMI_VERSION != ''
+        if: env.VCMI_VERSION != '' && env.CHRONICLES_CI_FIXTURE != 'true'
         run: |
           # jstyleson (not jq) - mod.json is JSON-with-comments, which jq cannot parse.
           # Resolve mod.json case-insensitively (it may not be lower-case on disk).
@@ -171,7 +175,7 @@ jobs:
           fi
 
       - name: Refresh translation files
-        if: steps.check.outputs.translations_present == 'true' && github.event_name != 'pull_request'
+        if: steps.check.outputs.translations_present == 'true' && github.event_name != 'pull_request' && env.CHRONICLES_CI_FIXTURE != 'true'
         run: |
           find . -iname english.json -delete
           python3 .github/merge_dirs.py "$HOME/.cache/vcmi/extracted/translationFull/${MOD_NAME}" .
