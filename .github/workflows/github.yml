@@ -104,6 +104,51 @@ jobs:
         if: env.VCMI_VERSION != ''
         run: python3 .github/install_mod_dependencies.py "${VCMI_VERSION}"
 
+      - name: Prepare CI-only Heroes Chronicles dependency
+        if: env.VCMI_VERSION != ''
+        shell: python
+        run: |
+          import json, shutil, struct
+          from pathlib import Path
+
+          data = Path.home() / ".local/share/vcmi"
+          root = data / "Mods/chronicles"
+          if root.exists():
+              print("Using existing Chronicles installation")
+              raise SystemExit(0)
+
+          # Mirror the launcher's generated metadata using the installed engine config.
+          source = next((p for base in (data, Path("/usr/share"), Path("/usr/local/share"), Path("/usr/lib"))
+                         for p in base.glob("**/config/heroes/portraitsChronicles.json")), None)
+          if not source:
+              raise SystemExit("Missing VCMI config/heroes/portraitsChronicles.json")
+          print("CI only: synthetic Chronicles dependency, no retail campaigns. Config:", source)
+          def manifest(folder, name, **extra):
+              (folder / "content").mkdir(parents=True, exist_ok=True)
+              obj = dict(name=name, description="CI fixture", author="CI", version="1.0.0",
+                         modType="Expansion", **extra)
+              (folder / "mod.json").write_text(json.dumps(obj), encoding="utf-8")
+
+          classes = ["Barbarian", "Knight", "Wizard", "Ranger", "Overlord", "Beastmaster"]
+          mapping = {"portraitTarnum" + name: i for i, name in enumerate(classes, 163)}
+          manifest(root, "Chronicles CI", heroes=["config/portraitsChronicles.json"],
+                   settings={"mapFormat": {"chronicles": {"supported": True, "portraits": mapping}}})
+          config = root / "content/config"
+          config.mkdir()
+          shutil.copyfile(source, config / source.name)
+          for i in range(1, 9):
+              manifest(root / f"Mods/chronicles_{i}", f"Chronicles CI {i}")
+
+          # Blank 24-bit BMPs for the six portrait pairs referenced by the config.
+          images = root / "content/Data"
+          images.mkdir()
+          for prefix, width, height in [("HPL", 58, 64), ("HPS", 48, 32)]:
+              pixels = bytes(((3 * width + 3) // 4 * 4) * height)
+              header = struct.pack("<2sIHHIIIIHHIIIIII", b"BM", 54 + len(pixels), 0, 0, 54,
+                                   40, width, height, 1, 24, 0, len(pixels), 0, 0, 0, 0)
+              for i in range(137, 143):
+                  (images / f"{prefix}{i}.bmp").write_bytes(header + pixels)
+
       - name: Export translations
         if: env.VCMI_VERSION != ''
         run: |
