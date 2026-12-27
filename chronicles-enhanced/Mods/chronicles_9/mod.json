@@ -4,12 +4,20 @@
 	"description" : "Heroes Chronicles 9 - Glory of War",
 	"modType" : "Expansion",
 	"name" : "9 - Glory of War",
-	"version" : "1.0",
+	"version" : "1.0.2",
+	"changelog" : {
+		"1.0.2" : [
+			"Glory of War: Added Tarnum’s necromancer portraits and a conflict with the HotA submod that blocks assembly of the Cloak of the Undead King."
+		]
+	},
 	"compatibility" : {
 		"min" : "1.7"
 	},
 	"depends" : [
 		"hota.mapsupport"
+	],
+	"conflicts" : [
+		"hota.gamebalance.artifacts.bannedcotuk"
 	],
 	"german" : {
 		"name" : "9 - Glory of War",
