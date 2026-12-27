@@ -1,7 +1,7 @@
 {
 	"name" : "Heroes Chronicles Enhanced",
 	"description" : "Heroes Chronicles Enhanced campaigns made by Begrezen",
-	"version" : "1.0.9",
+	"version" : "1.0.10",
 	"author" : "Begrezen",
 	"contact" : "https://www.forum.acidcave.net/topic.php?TID=3892",
 	"modType" : "Maps",
@@ -12,6 +12,9 @@
 		"chronicles"
 	],
 	"changelog" : {
+		"1.0.10" : [
+			"Glory of War: Added Tarnum’s necromancer portraits and a conflict with the HotA submod that blocks assembly of the Cloak of the Undead King."
+		],
 		"1.0.9" : [
 			"Fixed links to translation files."
 		],
